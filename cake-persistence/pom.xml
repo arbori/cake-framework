@@ -32,6 +32,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>cake-framework</groupId>
+            <artifactId>cake-core</artifactId>
+        </dependency>
+
+        <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <version>${postgresql.version}</version>
