@@ -9,33 +9,25 @@ import cake.persistence.exception.AssociationException;
 /**
  * AssociationInfo
  */
-public class AssociationInfo<E> {
+public class AssociationInfo {
     private final boolean isFinal;
     private final boolean thereIsConstructor;
     private final boolean thereIsSetter;
     private final String fieldName;
     private final boolean required;
 
-    public AssociationInfo(Class<E> entity, Class<?> associated, boolean required) throws AssociationException {
+    public AssociationInfo(Class<?> entity, Class<?> associated, boolean required) throws AssociationException {
         this.required = required;
 
-        long matches = Arrays.stream(entity.getDeclaredFields())
-                .filter(f -> f.getType().isAssignableFrom(associated) || associated.isAssignableFrom(f.getType()))
-                .count();
-
-        if (matches == 0) {
-            throw new AssociationException(String.format("There is no association relationship between %s and %s",
-                    entity.getName(), associated.getName()));
-        }
-
         Field assocField = Arrays.stream(entity.getDeclaredFields())
-                .filter(f -> f.getType().equals(associated))
-                .findFirst()
-                .orElseThrow(() -> new AssociationException(
-                        "No field of type " + associated.getSimpleName() + " on " + entity.getSimpleName()));
+            .filter(f -> f.getType().equals(associated))
+            .findFirst()
+            .orElseThrow(() -> new AssociationException(String.format(
+                "No field of type %s on %s (association lookup for %s)",
+                associated.getSimpleName(), entity.getSimpleName(), associated.getName())));
 
         isFinal = Modifier.isFinal(assocField.getModifiers());
-        fieldName = assocField.getName(); // ← useful; keep it
+        fieldName = assocField.getName();
 
         thereIsConstructor = Arrays.stream(entity.getConstructors()).filter(c -> {
             var paramTypes = c.getParameterTypes();
@@ -63,10 +55,6 @@ public class AssociationInfo<E> {
         }
     }
 
-    public boolean associationMustExist() {
-        return (isFinal && thereIsConstructor && !thereIsSetter);
-    }
-
     public boolean hydrateViaSetter() {
         return thereIsSetter;
     }
@@ -76,10 +64,14 @@ public class AssociationInfo<E> {
     }
 
     public boolean hydrateViaField() {
-        return !thereIsSetter && !thereIsConstructor; // last resort
+        return !thereIsSetter && !thereIsConstructor && !isFinal;
     }
 
     public boolean isRequired() {
         return required;
+    }
+
+    public String getFieldName() {
+        return fieldName;
     }
 }
