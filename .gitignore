@@ -29,3 +29,5 @@ replay_pid*
 
 # .vscode settings
 .vscode/
+cake-core/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst
+cake-core/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst
