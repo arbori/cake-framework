@@ -1,4 +1,4 @@
-package cake.web.exchange.content;
+package cake.core.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;

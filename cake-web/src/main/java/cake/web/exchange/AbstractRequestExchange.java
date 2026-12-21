@@ -18,7 +18,7 @@ import cake.web.exception.FrameworkException;
 import cake.web.exception.MethodInvocationException;
 import cake.web.exception.ResourceNotFoundException;
 import cake.web.exception.ResourceExchangeException;
-import cake.web.exchange.content.StyleCase;
+import cake.core.content.StyleCase;
 import cake.web.resource.MethodHandler;
 import cake.web.resource.MethodResolution;
 
