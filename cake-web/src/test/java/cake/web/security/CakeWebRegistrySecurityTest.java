@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-import cake.web.configuration.CakeWebConfig;
-import cake.web.configuration.CakeWebRegistry;
+import cake.core.configuration.CakeWebConfig;
+import cake.core.configuration.CakeWebRegistry;
 
 /**
  * Security tests for {@link CakeWebRegistry} verifying base package restrictions.

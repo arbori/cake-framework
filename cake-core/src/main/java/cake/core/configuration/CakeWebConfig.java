@@ -1,4 +1,4 @@
-package cake.web.configuration;
+package cake.core.configuration;
 
 /**
  * CakeWebConfig is the start node class for configuration strategy.
