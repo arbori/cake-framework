@@ -12,13 +12,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.Enumeration;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import cake.persistence.config.PersistenceConfig;
+import cake.persistence.config.PersistenceConfig.Mapping;
+
 /**
- * Unit tests for {@link PersistenceBroker#provider()} covering both service-found
+ * Unit tests for {@link PersistenceBroker#provider()} covering both
+ * service-found
  * and service-not-found outcomes using isolated context {@link ClassLoader}s.
  */
 class PersistenceBrokerTest {
@@ -27,7 +31,8 @@ class PersistenceBrokerTest {
 
     @Test
     void providerReturnsImplementationWhenPresent(@TempDir Path tempDir) throws Exception {
-        // Create META-INF/services/cake.persistence.PersistenceBroker in a temp directory
+        // Create META-INF/services/cake.persistence.PersistenceBroker in a temp
+        // directory
         // (automatically erased by JUnit @TempDir after the test completes).
         Path serviceFile = tempDir.resolve(SERVICE_FILE);
         Files.createDirectories(serviceFile.getParent());
@@ -43,8 +48,10 @@ class PersistenceBrokerTest {
 
     @Test
     void providerThrowsWhenNoImplementationPresent() {
-        // Hide META-INF/services/cake.persistence.PersistenceBroker from the context ClassLoader
-        // so ServiceLoader finds no provider even if a service file exists on the test classpath.
+        // Hide META-INF/services/cake.persistence.PersistenceBroker from the context
+        // ClassLoader
+        // so ServiceLoader finds no provider even if a service file exists on the test
+        // classpath.
         ClassLoader parent = Thread.currentThread().getContextClassLoader();
         ClassLoader emptyServiceLoader = new ClassLoader(parent) {
             @Override
@@ -62,15 +69,20 @@ class PersistenceBrokerTest {
     }
 
     /**
-     * Temporarily swaps the thread context {@link ClassLoader} used by {@link java.util.ServiceLoader#load(Class)}
+     * Temporarily swaps the thread context {@link ClassLoader} used by
+     * {@link java.util.ServiceLoader#load(Class)}
      * and always restores the original loader afterward.
      */
-    private static <T> T withContextClassLoader(ClassLoader loader, Supplier<T> action) {
+    private static <T> T withContextClassLoader(ClassLoader loader, Function<PersistenceConfig, T> action) {
         Thread current = Thread.currentThread();
         ClassLoader original = current.getContextClassLoader();
         current.setContextClassLoader(loader);
         try {
-            return action.get();
+            PersistenceConfig config = new PersistenceConfig();
+            config.setMapping(Mapping.EXISTED);
+            config.addPersistedPackage("cake.userapp.dao");
+
+            return action.apply(config);
         } finally {
             current.setContextClassLoader(original);
         }
