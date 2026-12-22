@@ -3,6 +3,7 @@ package cake.persistence;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
@@ -12,7 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.Enumeration;
-import java.util.function.Function;
+import java.util.function.Supplier;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -21,9 +22,8 @@ import cake.persistence.config.PersistenceConfig;
 import cake.persistence.config.PersistenceConfig.Mapping;
 
 /**
- * Unit tests for {@link PersistenceBroker#provider()} covering both
- * service-found
- * and service-not-found outcomes using isolated context {@link ClassLoader}s.
+ * Unit tests for {@link PersistenceBroker#provider(PersistenceConfig)} covering both
+ * service-found and service-not-found outcomes using isolated context {@link ClassLoader}s.
  */
 class PersistenceBrokerTest {
 
@@ -31,27 +31,29 @@ class PersistenceBrokerTest {
 
     @Test
     void providerReturnsImplementationWhenPresent(@TempDir Path tempDir) throws Exception {
-        // Create META-INF/services/cake.persistence.PersistenceBroker in a temp
-        // directory
+        // Create META-INF/services/cake.persistence.PersistenceBroker in a temp directory
         // (automatically erased by JUnit @TempDir after the test completes).
         Path serviceFile = tempDir.resolve(SERVICE_FILE);
         Files.createDirectories(serviceFile.getParent());
         Files.writeString(serviceFile, SqlPersistenceBroker.class.getName());
 
+        PersistenceConfig config = new PersistenceConfig();
+        config.setMapping(Mapping.EXISTED);
+        config.addPersistedPackage("cake.userapp.dao");
+
         ClassLoader parent = Thread.currentThread().getContextClassLoader();
         try (URLClassLoader loader = new URLClassLoader(new URL[] { tempDir.toUri().toURL() }, parent)) {
-            PersistenceBroker broker = withContextClassLoader(loader, PersistenceBroker::provider);
+            PersistenceBroker broker = withContextClassLoader(loader, () -> PersistenceBroker.provider(config));
             assertNotNull(broker);
-            assertInstanceOf(SqlPersistenceBroker.class, broker);
+            SqlPersistenceBroker sqlBroker = assertInstanceOf(SqlPersistenceBroker.class, broker);
+            assertSame(config, sqlBroker.getConfig());
         }
     }
 
     @Test
     void providerThrowsWhenNoImplementationPresent() {
-        // Hide META-INF/services/cake.persistence.PersistenceBroker from the context
-        // ClassLoader
-        // so ServiceLoader finds no provider even if a service file exists on the test
-        // classpath.
+        // Hide META-INF/services/cake.persistence.PersistenceBroker from the context ClassLoader
+        // so ServiceLoader finds no provider even if a service file exists on the test classpath.
         ClassLoader parent = Thread.currentThread().getContextClassLoader();
         ClassLoader emptyServiceLoader = new ClassLoader(parent) {
             @Override
@@ -63,26 +65,22 @@ class PersistenceBrokerTest {
             }
         };
 
+        PersistenceConfig config = new PersistenceConfig();
         IllegalStateException ex = assertThrows(IllegalStateException.class,
-                () -> withContextClassLoader(emptyServiceLoader, PersistenceBroker::provider));
+                () -> withContextClassLoader(emptyServiceLoader, () -> PersistenceBroker.provider(config)));
         assertEquals("No PersistenceBroker on the classpath", ex.getMessage());
     }
 
     /**
      * Temporarily swaps the thread context {@link ClassLoader} used by
-     * {@link java.util.ServiceLoader#load(Class)}
-     * and always restores the original loader afterward.
+     * {@link java.util.ServiceLoader#load(Class)} and always restores the original loader afterward.
      */
-    private static <T> T withContextClassLoader(ClassLoader loader, Function<PersistenceConfig, T> action) {
+    private static <T> T withContextClassLoader(ClassLoader loader, Supplier<T> action) {
         Thread current = Thread.currentThread();
         ClassLoader original = current.getContextClassLoader();
         current.setContextClassLoader(loader);
         try {
-            PersistenceConfig config = new PersistenceConfig();
-            config.setMapping(Mapping.EXISTED);
-            config.addPersistedPackage("cake.userapp.dao");
-
-            return action.apply(config);
+            return action.get();
         } finally {
             current.setContextClassLoader(original);
         }
