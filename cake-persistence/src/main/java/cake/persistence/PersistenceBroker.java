@@ -8,8 +8,9 @@ public interface PersistenceBroker {
     static PersistenceBroker provider(PersistenceConfig config) {
         return ServiceLoader.load(PersistenceBroker.class).findFirst()
                 .orElseThrow(() -> new IllegalStateException(
-                        "No PersistenceBroker on the classpath"));
+                        "No PersistenceBroker on the classpath"))
+            .startUp(config);
     }
 
-    
+    public PersistenceBroker startUp(PersistenceConfig config);
 }
