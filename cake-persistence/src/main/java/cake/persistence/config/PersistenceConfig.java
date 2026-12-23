@@ -17,7 +17,7 @@ public class PersistenceConfig {
     }
 
     private final Set<String> persistedPackages = new LinkedHashSet<>();
-    private Mapping mapping;
+    private Mapping mapping = Mapping.EXISTED;
 
     /**
      * Returns an unmodifiable snapshot of the configured entity package names.
@@ -47,6 +47,6 @@ public class PersistenceConfig {
     }
 
     public void setMapping(Mapping mapping) {
-        this.mapping = mapping;
+        this.mapping = Objects.requireNonNull(mapping, "Mapping must not be null");
     }
 }

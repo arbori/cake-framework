@@ -95,9 +95,9 @@ class PersistenceBrokerTest {
     }
 
     @Test
-    void saveCreatesDescriptorAndPersistsEntity() throws PersistenceException {
+    void saveCreatesDescriptorAndPersistsEntityWhenMappingCreated() throws PersistenceException {
         PersistenceConfig config = new PersistenceConfig();
-        config.setMapping(Mapping.EXISTED);
+        config.setMapping(Mapping.CREATED);
         config.addPersistedPackage(SampleEntity.class.getPackageName());
 
         SqlPersistenceBroker broker = (SqlPersistenceBroker) new SqlPersistenceBroker().startUp(config);
@@ -108,6 +108,18 @@ class PersistenceBrokerTest {
         assertSame(entity, saved);
         assertEquals(List.of(entity), broker.getPersistedEntities());
         assertEquals(1, broker.findDescriptors(new EntityDescriptor(SampleEntity.class)).size());
+    }
+
+    @Test
+    void saveThrowsWhenDescriptorMissingAndMappingExisted() throws PersistenceException {
+        PersistenceConfig config = new PersistenceConfig();
+        config.setMapping(Mapping.EXISTED);
+        config.addPersistedPackage(SampleEntity.class.getPackageName());
+
+        SqlPersistenceBroker broker = (SqlPersistenceBroker) new SqlPersistenceBroker().startUp(config);
+
+        PersistenceException ex = assertThrows(PersistenceException.class, () -> broker.save(new SampleEntity()));
+        assertTrue(ex.getMessage().contains("No descriptor found"));
     }
 
     @Test

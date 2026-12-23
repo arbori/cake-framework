@@ -73,13 +73,21 @@ public abstract class AbstractPersistenceBroker implements PersistenceBroker {
      */
     protected void checkEntityDescriptor(EntityDescriptor entityDescriptor) throws PersistenceException {
         Collection<EntityDescriptor> descriptors = findDescriptors(entityDescriptor);
+        Mapping mapping = config.getMapping();
 
         if (descriptors.isEmpty()) {
-            saveDescriptor(entityDescriptor);
-        } else if (descriptors.size() == 1) {
+            switch (mapping) {
+                case CREATED, UPDATABLE -> saveDescriptor(entityDescriptor);
+                case EXISTED -> throw new PersistenceException(
+                        "No descriptor found in persistence engine for " + entityDescriptor.type().getName());
+            }
+            return;
+        }
+
+        if (descriptors.size() == 1) {
             EntityDescriptor existing = descriptors.iterator().next();
             if (!existing.equals(entityDescriptor)) {
-                if (Mapping.UPDATABLE.equals(config.getMapping())) {
+                if (mapping == Mapping.UPDATABLE) {
                     updateDescriptor(entityDescriptor);
                 } else {
                     throw new PersistenceException(
@@ -87,11 +95,12 @@ public abstract class AbstractPersistenceBroker implements PersistenceBroker {
                                     + " entity descriptor cannot be updated in persistence engine");
                 }
             }
-        } else {
-            throw new PersistenceException(
-                    "Descriptor inconsistency. More than one descriptor was found in persistence engine for "
-                            + entityDescriptor.type().getName());
+            return;
         }
+
+        throw new PersistenceException(
+                "Descriptor inconsistency. More than one descriptor was found in persistence engine for "
+                        + entityDescriptor.type().getName());
     }
 
     /**
