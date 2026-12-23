@@ -1,4 +1,4 @@
-package cake.persistence.entity;
+package cake.persistence;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -9,7 +9,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import cake.persistence.entity.EntityDescriptor.PropertyDescriptor;
+import cake.persistence.EntityDescriptor.PropertyDescriptor;
 
 class EntityDescriptorTest {
 

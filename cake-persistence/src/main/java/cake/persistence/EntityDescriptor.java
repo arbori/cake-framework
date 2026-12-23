@@ -1,4 +1,4 @@
-package cake.persistence.entity;
+package cake.persistence;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
