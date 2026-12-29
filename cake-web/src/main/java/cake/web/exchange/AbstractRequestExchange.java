@@ -12,12 +12,12 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import javax.servlet.http.HttpServletRequest;
 
+import cake.web.configuration.CakeWebRegistry;
 import cake.web.exception.AmbiguityException;
 import cake.web.exception.FrameworkException;
 import cake.web.exception.MethodInvocationException;
 import cake.web.exception.ResourceNotFoundException;
 import cake.web.exception.ResourceExchangeException;
-import cake.core.configuration.CakeWebRegistry;
 import cake.core.content.StyleCase;
 import cake.web.resource.MethodHandler;
 import cake.web.resource.MethodResolution;

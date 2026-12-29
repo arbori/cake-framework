@@ -1,14 +1,14 @@
 package cake.web;
 
 import java.io.File;
-import java.util.function.Consumer;
 import java.util.logging.Logger;
 
 import org.apache.catalina.LifecycleException;
 import org.apache.catalina.startup.Tomcat;
 
-import cake.core.configuration.CakeWebConfig;
-import cake.core.configuration.CakeWebRegistry;
+import cake.core.configuration.ConfigHandle;
+import cake.core.configuration.Configuration;
+import cake.web.configuration.CakeWebConfig;
 import cake.web.servlet.RootServlet;
 
 /**
@@ -33,15 +33,12 @@ public class CakeWebApplication {
      * @param configurer consumer that can customize the application configuration
      * @throws LifecycleException if Tomcat fails to start
      */
-    public static void run(Consumer<CakeWebConfig> configurer) throws LifecycleException {
+    public static void run(Configuration configuration) throws LifecycleException {
         CakeWebConfig config = new CakeWebConfig();
 
-        // Apply user configuration if provided.
-        if (configurer != null) {
-            configurer.accept(config);
+        if (configuration != null) {
+            configuration.retrieveConfig(config);          // resolves CakeWebConfig.baseKey()
         }
-
-        CakeWebRegistry.initialize(config);
 
         startTomcat(config);
     }
@@ -73,6 +70,18 @@ public class CakeWebApplication {
         logger.info("🚀 Cake-Web started at " + tomcat.getServer().getAddress() + ":" + config.getPort() + config.getContextPath());
 
         tomcat.getServer().await();
+    }
+
+    public static void main (String[] args) throws LifecycleException {
+        Configuration configuration = ConfigHandle.configuration(conf -> {
+            String k = CakeWebConfig.baseKey();         // "cake.web.server", no instance needed
+            conf.addConfig(k + ".port",        "8080");
+            conf.addConfig(k + ".contextPath", "");
+            conf.addConfig(k + ".baseDir",     System.getProperty("java.io.tmpdir"));
+            conf.addConfig(k + ".basePackage", "");
+        });
+
+        CakeWebApplication.run(configuration);
     }
 }
 

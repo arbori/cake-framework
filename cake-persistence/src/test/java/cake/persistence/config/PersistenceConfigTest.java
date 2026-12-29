@@ -3,7 +3,7 @@ package cake.persistence.config;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +18,7 @@ class PersistenceConfigTest {
         config.addPersistedPackage("com.example.unloaded.entity");
 
         assertEquals(
-                List.of("com.example.unloaded.entity", "cake.persistence.entity"),
+                Set.of("com.example.unloaded.entity", "cake.persistence.entity"),
                 config.getPersistedPackage()
         );
     }
@@ -48,7 +48,7 @@ class PersistenceConfigTest {
         PersistenceConfig config = new PersistenceConfig();
         config.addPersistedPackage("com.example.entity");
 
-        List<String> packages = config.getPersistedPackage();
+        Set<String> packages = config.getPersistedPackage();
         assertThrows(UnsupportedOperationException.class, () -> packages.add("com.other"));
     }
 }

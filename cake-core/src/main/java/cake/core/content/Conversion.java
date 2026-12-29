@@ -1,4 +1,4 @@
-package cake.web.exchange.content;
+package cake.core.content;
 
 import java.util.Arrays;
 import java.util.List;

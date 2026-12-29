@@ -6,10 +6,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
+import cake.core.content.Conversion;
 import cake.web.exception.AmbiguityException;
 import cake.web.exchange.HttpDataHandle;
 import cake.web.exchange.HttpMethodName;
-import cake.web.exchange.content.Conversion;
 
 /**
  * <p>

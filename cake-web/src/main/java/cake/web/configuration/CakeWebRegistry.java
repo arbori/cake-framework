@@ -1,4 +1,4 @@
-package cake.core.configuration;
+package cake.web.configuration;
 
 import java.util.Objects;
 import java.util.logging.Logger;
@@ -22,6 +22,7 @@ import java.util.logging.Logger;
  * <p>The registry is written once at startup and read concurrently. Writes
  * are synchronized; reads are lock-free once initialized.</p>
  */
+@Deprecated(forRemoval = true, since = "Framework version 0.0.53")
 public final class CakeWebRegistry {
 
     private static final Logger LOGGER = Logger.getLogger(CakeWebRegistry.class.getName());
