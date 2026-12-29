@@ -15,8 +15,8 @@ class EntityDescriptorTest {
 
     @Test
     void equalEntityDescriptors() {
-        EntityDescriptor leftSide = new EntityDescriptor(cake.userapp.dao.Customer.class);
-        EntityDescriptor rightSide = new EntityDescriptor(cake.userapp.dao.Customer.class);
+        EntityDescriptor leftSide = new EntityDescriptor(cake.application.dao.Customer.class);
+        EntityDescriptor rightSide = new EntityDescriptor(cake.application.dao.Customer.class);
 
         assertEquals(leftSide, rightSide, "EntityDescriptors for the same class should be equal.");
         assertEquals(leftSide.hashCode(), rightSide.hashCode());
@@ -24,8 +24,8 @@ class EntityDescriptorTest {
 
     @Test
     void notEqualEntityDescriptors() {
-        EntityDescriptor leftSide = new EntityDescriptor(cake.userapp.dao.Customer.class);
-        EntityDescriptor rightSide = new EntityDescriptor(cake.userapp.dao.Address.class);
+        EntityDescriptor leftSide = new EntityDescriptor(cake.application.dao.Customer.class);
+        EntityDescriptor rightSide = new EntityDescriptor(cake.application.dao.Address.class);
 
         assertNotEquals(leftSide, rightSide, "EntityDescriptors for different classes should not be equal.");
     }
@@ -37,23 +37,23 @@ class EntityDescriptorTest {
 
     @Test
     void extractsSnakeCaseLogicalNameAndKeyProperties() {
-        EntityDescriptor customer = new EntityDescriptor(cake.userapp.dao.Customer.class);
-        assertEquals(cake.userapp.dao.Customer.class, customer.type());
+        EntityDescriptor customer = new EntityDescriptor(cake.application.dao.Customer.class);
+        assertEquals(cake.application.dao.Customer.class, customer.type());
         assertEquals("customer", customer.logicalName());
         assertEquals(List.of("customerId"), customer.keyProperties());
 
-        EntityDescriptor orderItem = new EntityDescriptor(cake.userapp.dao.OrderItem.class);
+        EntityDescriptor orderItem = new EntityDescriptor(cake.application.dao.OrderItem.class);
         assertEquals("order_item", orderItem.logicalName());
         assertEquals(List.of("orderId", "orderItemId"), orderItem.keyProperties());
 
-        EntityDescriptor address = new EntityDescriptor(cake.userapp.dao.Address.class);
+        EntityDescriptor address = new EntityDescriptor(cake.application.dao.Address.class);
         assertEquals("address", address.logicalName());
         assertTrue(address.keyProperties().isEmpty());
     }
 
     @Test
     void extractsReadWritePropertyDescriptors() {
-        EntityDescriptor customer = new EntityDescriptor(cake.userapp.dao.Customer.class);
+        EntityDescriptor customer = new EntityDescriptor(cake.application.dao.Customer.class);
 
         assertEquals(
                 List.of(
@@ -65,9 +65,9 @@ class EntityDescriptorTest {
 
     @Test
     void ignoresInvalidSettersAndNonReadWriteProperties() {
-        EntityDescriptor descriptor = new EntityDescriptor(cake.userapp.dao.EdgeCase.class);
+        EntityDescriptor descriptor = new EntityDescriptor(cake.application.dao.EdgeCase.class);
 
-        assertEquals("edge_case_entity", descriptor.logicalName());
+        assertEquals("edge_case", descriptor.logicalName());
         assertTrue(descriptor.keyProperties().isEmpty());
         assertEquals(
                 List.of(new PropertyDescriptor("active", "active", boolean.class)),

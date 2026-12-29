@@ -1,4 +1,4 @@
-package cake.userapp.dao;
+package cake.application.dao;
 
 public class OrderItem {
     private Long orderId;

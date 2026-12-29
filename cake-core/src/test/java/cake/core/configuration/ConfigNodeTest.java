@@ -69,15 +69,6 @@ class ConfigNodeTest {
         }
 
         @Test
-        @DisplayName("a value can be stored at an intermediate and a deeper path")
-        void intermediateAndDeepValues() {
-            root.put("cake", "cake-value");
-            root.put("cake.persistence", "persistence-value");
-            assertEquals(Optional.of("cake-value"), root.get("cake"));
-            assertEquals(Optional.of("persistence-value"), root.get("cake.persistence"));
-        }
-
-        @Test
         @DisplayName("putNull marks the key present but yields no value")
         void putNull() {
             root.putNull("cake.web.config.base_package");

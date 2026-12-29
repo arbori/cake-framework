@@ -153,21 +153,33 @@ public class ConfigHandle {
         }
     };
 
+    private static final java.util.Set<String> JVM_PROPERTY_PREFIXES = java.util.Set.of(
+            "java.", "sun.", "jdk.", "os.", "user.", "file.", "path.", "line.", "native.", "stderr.", "stdout.");
+
     /**
-     * Reads the {@code -D} level: every system property whose name contains a
+     * Reads the {@code -D} level: every non-JVM system property whose name contains a
      * dot. Missing values are stored as {@code ""}.
      */
     private static final ConfigSource systemProperties = config -> {
         Properties p = new Properties();
         Properties sys = System.getProperties();
         for (String name : sys.stringPropertyNames()) {
-            if (!name.contains(".")) {
+            if (!name.contains(".") || isJvmProperty(name)) {
                 continue;
             }
             p.setProperty(name, sys.getProperty(name, ""));
         }
         config.applyProperties(p);
     };
+
+    private static boolean isJvmProperty(String name) {
+        for (String prefix : JVM_PROPERTY_PREFIXES) {
+            if (name.startsWith(prefix)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     // --------------------------------------------------------------- private constructor to avoid intanciation
 
