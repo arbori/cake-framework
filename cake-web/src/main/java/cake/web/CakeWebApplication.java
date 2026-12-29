@@ -6,9 +6,9 @@ import java.util.logging.Logger;
 import org.apache.catalina.LifecycleException;
 import org.apache.catalina.startup.Tomcat;
 
-import cake.core.configuration.CakeWebConfig;
 import cake.core.configuration.ConfigHandle;
 import cake.core.configuration.Configuration;
+import cake.web.configuration.CakeWebConfig;
 import cake.web.servlet.RootServlet;
 
 /**

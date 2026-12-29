@@ -9,10 +9,13 @@ import cake.persistence.config.PersistenceConfig;
 import cake.persistence.config.PersistenceConfig.Mapping;
 
 /**
- * Base {@link PersistenceBroker} implementation using the Template Method pattern.
+ * Base {@link PersistenceBroker} implementation using the Template Method
+ * pattern.
  * <p>
- * Handles configuration validation, per-entity {@link EntityDescriptor} caching and
- * structural verification, while delegating engine-specific startup, persistence,
+ * Handles configuration validation, per-entity {@link EntityDescriptor} caching
+ * and
+ * structural verification, while delegating engine-specific startup,
+ * persistence,
  * retrieval, and descriptor storage to {@code protected} subclass hooks.
  */
 public abstract class AbstractPersistenceBroker implements PersistenceBroker {
@@ -29,7 +32,8 @@ public abstract class AbstractPersistenceBroker implements PersistenceBroker {
     }
 
     /**
-     * Hook for subclasses to initialize their underlying persistence engine (e.g., data source or schema).
+     * Hook for subclasses to initialize their underlying persistence engine (e.g.,
+     * data source or schema).
      *
      * @param config the validated persistence configuration.
      * @throws PersistenceException if engine initialization fails.
@@ -63,17 +67,22 @@ public abstract class AbstractPersistenceBroker implements PersistenceBroker {
     }
 
     /**
-     * Verifies that the persisted metadata for {@code entityDescriptor} matches the current
-     * entity structure: creates it if missing, updates it if {@link Mapping#UPDATABLE} is enabled,
-     * or throws {@link PersistenceException} on incompatible changes or duplicate descriptors.
+     * Verifies that the persisted metadata for {@code entityDescriptor} matches the
+     * current
+     * entity structure: creates it if missing, updates it if
+     * {@link Mapping#UPDATABLE} is enabled,
+     * or throws {@link PersistenceException} on incompatible changes or duplicate
+     * descriptors.
      *
      * @param entityDescriptor the descriptor for the entity being saved.
-     * @throws PersistenceException if multiple descriptors exist or an incompatible change
-     *                              is detected when mapping is not {@link Mapping#UPDATABLE}.
+     * @throws PersistenceException if multiple descriptors exist or an incompatible
+     *                              change
+     *                              is detected when mapping is not
+     *                              {@link Mapping#UPDATABLE}.
      */
     protected void checkEntityDescriptor(EntityDescriptor entityDescriptor) throws PersistenceException {
         Collection<EntityDescriptor> descriptors = findDescriptors(entityDescriptor);
-        Mapping mapping = config.getMapping();
+        Mapping mapping = Mapping.valueOf(config.getMapping());
 
         if (descriptors.isEmpty()) {
             switch (mapping) {
@@ -104,7 +113,8 @@ public abstract class AbstractPersistenceBroker implements PersistenceBroker {
     }
 
     /**
-     * Performs the low-level persistence of a validated entity in the underlying engine.
+     * Performs the low-level persistence of a validated entity in the underlying
+     * engine.
      *
      * @param <T>    the entity type.
      * @param entity the validated entity instance to persist.
@@ -114,7 +124,8 @@ public abstract class AbstractPersistenceBroker implements PersistenceBroker {
     protected abstract <T> T persist(T entity) throws PersistenceException;
 
     /**
-     * Finds stored {@link EntityDescriptor} records matching {@code entityDescriptor}.
+     * Finds stored {@link EntityDescriptor} records matching
+     * {@code entityDescriptor}.
      *
      * @param entityDescriptor the descriptor to look up.
      * @return matching descriptors (empty if none exist).
@@ -124,7 +135,8 @@ public abstract class AbstractPersistenceBroker implements PersistenceBroker {
             throws PersistenceException;
 
     /**
-     * Persists a newly discovered {@link EntityDescriptor} in the persistence engine.
+     * Persists a newly discovered {@link EntityDescriptor} in the persistence
+     * engine.
      *
      * @param entityDescriptor the descriptor to save.
      * @throws PersistenceException if saving the descriptor fails.
@@ -132,7 +144,8 @@ public abstract class AbstractPersistenceBroker implements PersistenceBroker {
     protected abstract void saveDescriptor(EntityDescriptor entityDescriptor) throws PersistenceException;
 
     /**
-     * Updates an existing {@link EntityDescriptor} in the persistence engine when {@link Mapping#UPDATABLE} is active.
+     * Updates an existing {@link EntityDescriptor} in the persistence engine when
+     * {@link Mapping#UPDATABLE} is active.
      *
      * @param entityDescriptor the updated descriptor.
      * @throws PersistenceException if updating the descriptor fails.

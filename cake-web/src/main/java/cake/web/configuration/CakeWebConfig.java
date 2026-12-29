@@ -1,4 +1,6 @@
-package cake.core.configuration;
+package cake.web.configuration;
+
+import cake.core.configuration.ConfigurationClass;
 
 /**
  * Configuration object for the embedded web server.

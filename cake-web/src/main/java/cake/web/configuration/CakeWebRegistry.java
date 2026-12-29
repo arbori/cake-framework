@@ -1,4 +1,4 @@
-package cake.core.configuration;
+package cake.web.configuration;
 
 import java.util.Objects;
 import java.util.logging.Logger;
