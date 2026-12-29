@@ -14,7 +14,7 @@ import java.util.TreeMap;
 import javax.servlet.http.HttpServletRequest;
 
 import cake.web.exception.FrameworkException;
-import cake.web.exchange.content.Conversion;
+import cake.core.content.Conversion;
 import cake.core.content.StyleCase;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.JsonNode;

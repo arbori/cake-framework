@@ -1,12 +1,20 @@
 package cake.core.configuration;
 
 /**
- * CakeWebConfig is the start node class for configuration strategy.
- * 
+ * Configuration object for the embedded web server.
+ *
+ * <p>Tree path: {@code cake.web.server}. Field {@code port} lives at
+ * {@code cake.web.server.port}, and so on.</p>
+ *
  * @since 0.0.45
- * @author Marcelo Arbori Nogueira (marcelo.arbori@gmial.com) 
  */
-public class CakeWebConfig {
+public class CakeWebConfig implements ConfigurationClass {
+
+    /** Tree path for this configuration object. */
+    public static String baseKey() {
+        return "cake.web.server";
+    }
+
     private int port = 8080;
     private String contextPath = "";
     private String baseDir = System.getProperty("java.io.tmpdir");

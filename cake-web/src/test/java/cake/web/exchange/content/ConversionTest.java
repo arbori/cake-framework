@@ -9,6 +9,8 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import cake.core.content.Conversion;
+
 class ConversionTest {
 
     // ==================== INTEGER TYPE CONVERSIONS ====================

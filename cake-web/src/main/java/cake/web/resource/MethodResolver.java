@@ -9,12 +9,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
+import cake.core.content.Conversion;
 import cake.web.exception.AmbiguityException;
 import cake.web.exception.PrimitiveNotAllowedException;
 import cake.web.exchange.HttpDataHandle;
 import cake.web.exchange.HttpMethodName;
 import cake.web.exchange.content.BodyContent;
-import cake.web.exchange.content.Conversion;
 import cake.web.exchange.content.HeaderContent;
 import cake.web.exchange.content.QueryParamContent;
 
