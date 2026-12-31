@@ -5,12 +5,15 @@ import javax.servlet.http.HttpServletResponse;
 import cake.web.exception.AmbiguityException;
 import cake.web.exception.BusinessException;
 import cake.web.exception.FrameworkException;
+import cake.web.exception.JsonBodyException;
 import cake.web.exception.MethodInvocationException;
 import cake.web.exception.PrimitiveNotAllowedException;
 import cake.web.exception.ResourceNotFoundException;
 import cake.web.exception.ResourceExchangeException;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.time.Instant;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -20,10 +23,13 @@ import java.util.logging.Logger;
  */
 public class DefaultExceptionMapper implements ExceptionMapper {
     private static final Logger LOGGER = Logger.getLogger(DefaultExceptionMapper.class.getName());
+    private static final ObjectMapper MAPPER = new ObjectMapper();
 
     @Override
     public void handle(Throwable ex, HttpServletResponse response) {
-        if (ex instanceof BusinessException) {
+        if (ex instanceof JsonBodyException) {
+            LOGGER.log(Level.INFO, "Invalid JSON request body");
+        } else if (ex instanceof BusinessException) {
             // Expected business flow — log concisely at INFO
             LOGGER.log(Level.INFO, "Business exception: {0}", ex.getMessage());
         } else if (ex instanceof FrameworkException) {
@@ -36,6 +42,20 @@ public class DefaultExceptionMapper implements ExceptionMapper {
 
         try {
             switch (ex) {
+                case JsonBodyException error -> {
+                    response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                    response.setContentType("application/json");
+                    response.setCharacterEncoding("UTF-8");
+                    var body = MAPPER.createObjectNode()
+                            .put("code", "JSON_PARSE_ERROR")
+                            .put("message", "Failed to parse JSON body")
+                            .put("path", error.getPath())
+                            .put("method", error.getMethod())
+                            .put("field", error.getField())
+                            .put("error", error.getMessage())
+                            .put("timestamp", Instant.now().toString());
+                    response.getWriter().println(MAPPER.writeValueAsString(body));
+                }
                 case ResourceNotFoundException _ -> {
                     response.setStatus(HttpServletResponse.SC_NOT_FOUND);
                     response.getWriter().println("Resource not found");

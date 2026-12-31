@@ -15,12 +15,15 @@ import javax.servlet.http.HttpServletRequest;
 import cake.web.configuration.CakeWebRegistry;
 import cake.web.exception.AmbiguityException;
 import cake.web.exception.FrameworkException;
+import cake.web.exception.JsonBodyException;
 import cake.web.exception.MethodInvocationException;
 import cake.web.exception.ResourceNotFoundException;
 import cake.web.exception.ResourceExchangeException;
 import cake.web.exchange.content.StyleCase;
 import cake.web.resource.MethodHandler;
 import cake.web.resource.MethodResolution;
+import tools.jackson.core.exc.StreamReadException;
+import tools.jackson.databind.exc.MismatchedInputException;
 
 /**
  * <p>
@@ -85,6 +88,7 @@ abstract class AbstractRequestExchange {
      * It tokenizes the path and initializes internal state.
      * 
      * @param request the HttpServletRequest object
+     * @throws JsonBodyException         if the request contains malformed JSON
      * @throws IOException               if an I/O error occurs reading the request
      *                                   body
      * @throws ResourceExchangeException if requestURI or contextPath are null/empty
@@ -101,7 +105,11 @@ abstract class AbstractRequestExchange {
 
         pathParams = new ArrayList<>();
 
-        httpDataHandle = new HttpDataHandle(request);
+        try {
+            httpDataHandle = new HttpDataHandle(request);
+        } catch (StreamReadException | MismatchedInputException e) {
+            throw JsonBodyException.malformed(request, e);
+        }
 
         tokens = tokenizePath(requestURI, contextPath);
         if (tokens.isEmpty()) {
@@ -261,6 +269,8 @@ abstract class AbstractRequestExchange {
         try {
             methodResolution = MethodHandler.findHttpMethod(resourceClass, httpMethodName, pathParams,
                     httpDataHandle);
+        } catch (JsonBodyException e) {
+            throw e;
         } catch (NoSuchMethodException | IllegalArgumentException e) {
             throw new MethodInvocationException(
                     "Method " + resourceClass.getName() + "." + httpMethodName + ", was not found.", e);
