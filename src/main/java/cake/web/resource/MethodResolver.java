@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 import cake.web.exception.AmbiguityException;
+import cake.web.exception.JsonBodyException;
 import cake.web.exception.PrimitiveNotAllowedException;
 import cake.web.exchange.HttpDataHandle;
 import cake.web.exchange.HttpMethodName;
@@ -199,6 +200,7 @@ public class MethodResolver {
      * @param httpDataHandle the HTTP data handle providing body, query, and header values
      * @return an Optional containing the list of converted parameter values if
      *         successful, or empty if conversion fails
+     * @throws JsonBodyException if the request body does not match its declared type
      */
     public static Optional<List<Object>> createParameterDataList(Method method, List<Object> pathParams,
             HttpDataHandle httpDataHandle) {
@@ -212,6 +214,8 @@ public class MethodResolver {
 
         try {
             return Optional.of(convertPathParams(method, pathParams, httpDataHandle));
+        } catch (JsonBodyException e) {
+            throw e;
         } catch (Exception _) {
             return Optional.empty();
         }

@@ -1,6 +1,8 @@
 package cake.web.exchange;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.StringWriter;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
@@ -14,11 +16,13 @@ import java.util.TreeMap;
 import javax.servlet.http.HttpServletRequest;
 
 import cake.web.exception.FrameworkException;
+import cake.web.exception.JsonBodyException;
 import cake.web.exchange.content.Conversion;
 import cake.web.exchange.content.StyleCase;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.exc.MismatchedInputException;
 
 /**
  * <p>
@@ -118,7 +122,8 @@ public class HttpDataHandle {
         }
 
         // Convert to a key (e.g., "Customer" -> "customer")
-        String key = StyleCase.toCamelCase(targetType.getSimpleName());
+        String expectedKey = StyleCase.toCamelCase(targetType.getSimpleName());
+        String key = expectedKey;
 
         if (!bodyContent.has(key)) {
             // Fallback check for snake_case: "customer_request"
@@ -135,14 +140,21 @@ public class HttpDataHandle {
                 // Parse only the subtree for this specific class
                 return MAPPER.treeToValue(bodyContent.get(key), targetType);
             } catch (Exception e) {
-                throw new IllegalArgumentException(
+                throw bindingError(
                         "Failed to parse JSON body into " + targetType.getSimpleName() + ": " + e.getMessage(), e);
             }
         }
 
-        throw new IllegalArgumentException(
-                "Cannot parse JSON as " + targetType.getSimpleName() + ". " +
-                        "Expected object wrapped with '" + key + "'.");
+        throw JsonBodyException.missingKey(request, expectedKey);
+    }
+
+    private IllegalArgumentException bindingError(String message, Exception failure) {
+        // convertValue wraps Jackson exceptions, whereas treeToValue throws them directly.
+        Throwable cause = failure instanceof IllegalArgumentException ? failure.getCause() : failure;
+        if (cause instanceof MismatchedInputException mismatch) {
+            return JsonBodyException.invalidValue(request, mismatch);
+        }
+        return new IllegalArgumentException(message, failure);
     }
 
     /**
@@ -173,7 +185,7 @@ public class HttpDataHandle {
 
         } catch (Exception e) {
             Class<?> targetComponentClass = targetClass.getComponentType();
-            throw new IllegalArgumentException("Cannot parse JSON as array of " + (targetComponentClass != null ? targetComponentClass.getName() : "unknown"), e);
+            throw bindingError("Cannot parse JSON as array of " + targetComponentClass.getName(), e);
         }
     }
 
@@ -211,7 +223,7 @@ public class HttpDataHandle {
             return MAPPER.convertValue(bodyContent, listType);
 
         } catch (Exception e) {
-            throw new IllegalArgumentException("Cannot parse JSON as List<" + targetType.getTypeName() + ">", e);
+            throw bindingError("Cannot parse JSON as List<" + targetType.getTypeName() + ">", e);
         }
     }
 
@@ -330,17 +342,15 @@ public class HttpDataHandle {
      * @throws IOException if an I/O error occurs while reading the request body
      */
     private JsonNode extractBodyContent() throws IOException {
-        // Get the body lines and concatenate them into a single string
-        String body = request.getReader() != null
-                ? request.getReader().lines().reduce("", (acc, line) -> acc + line + "\n").trim()
-                : null;
-
-        // If the body content is not empty, parse it as JSON and store in rootNode
-        if (body != null && !body.isEmpty()) {
-            return MAPPER.readTree(body);
-        } else {
+        BufferedReader reader = request.getReader();
+        if (reader == null) {
             return null;
         }
+        // Preserve leading whitespace so Jackson reports the original line and column.
+        StringWriter buffer = new StringWriter();
+        reader.transferTo(buffer);
+        String body = buffer.toString();
+        return body.isBlank() ? null : MAPPER.readTree(body);
     }
 
     /**
